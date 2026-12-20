@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>閃閃聖誕賀卡編輯器 · Sparkling Xmas Card Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&family=Noto+Sans+TC:wght@100;200;300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="studio-shell">
+    <!-- Top Editorial Header -->
+    <header class="studio-header">
+      <div class="brand-lockup">
+        <svg class="brand-mark" viewBox="0 0 42 42" width="34" height="34" aria-hidden="true">
+          <ellipse cx="18" cy="17" rx="13" ry="5.5" transform="rotate(-16 18 17)" fill="#D83226" />
+          <ellipse cx="24" cy="26" rx="13.5" ry="5.5" transform="rotate(8 24 26)" fill="#2C7B38" />
+          <ellipse cx="25.5" cy="27.5" rx="13.5" ry="5.5" transform="rotate(8 25.5 27.5)" fill="none" stroke="#262626" stroke-width="0.9" />
+        </svg>
+        <div class="brand-text">
+          <h1>閃閃聖誕賀卡編輯器</h1>
+          <p class="brand-sub">SHAN SHAN · SPARKLING XMAS CARD STUDIO</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="btnShareLink" class="btn-ghost" type="button" title="複製這張專屬賀卡的分享網址">
+          <span class="btn-dot"></span>
+          <span>複製分享連結</span>
+        </button>
+        <button id="btnPrint" class="btn-ghost" type="button" title="列印正反面明信片">
+          <span>列印明信片</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Two-Column Studio Workspace -->
+    <main class="studio-main">
+      <!-- Left Control Panel -->
+      <aside class="editor-panel" aria-label="賀卡編輯面板">
+        <!-- Panel Mode Tabs so editing Info/Gift vs Tree/Decorations is effortless & uncluttered -->
+        <div class="panel-tabs" role="tablist" aria-label="編輯分頁">
+          <button type="button" class="panel-tab active" data-panel-tab="info" role="tab" aria-selected="true">
+            資訊與禮物
+          </button>
+          <button type="button" class="panel-tab" data-panel-tab="decor" role="tab" aria-selected="false">
+            聖誕樹與素材庫
+          </button>
+          <button type="button" class="panel-tab" data-panel-tab="style" role="tab" aria-selected="false">
+            配色與祝福
+          </button>
+        </div>
+
+        <!-- TAB 1: Recipient Info & Gift -->
+        <div class="panel-tab-pane" data-pane="info">
+          <section class="panel-section">
+            <div class="section-label">
+              <span class="step-index">01</span>
+              <h2>收件人與興趣</h2>
+            </div>
+
+            <div class="field-group">
+              <label for="inputName">對象姓名 <span class="en-hint">NAME</span></label>
+              <input
+                id="inputName"
+                type="text"
+                placeholder="輸入對方的名字，例如：小美、Sean"
+                maxlength="24"
+                autocomplete="off"
+              />
+            </div>
+
+            <div class="field-group">
+              <label for="inputInterest">興趣或愛好 <span class="en-hint">INTEREST</span></label>
+              <input
+                id="inputInterest"
+                type="text"
+                placeholder="輸入興趣，例如：攝影、手沖咖啡、露營、黑膠..."
+                maxlength="32"
+                autocomplete="off"
+              />
+              <div id="interestChips" class="chip-grid" aria-label="快速選擇興趣"></div>
+            </div>
+          </section>
+
+          <section class="panel-section">
+            <div class="section-label">
+              <span class="step-index">02</span>
+              <h2>專屬幾何禮物（置於右下紅框）</h2>
+              <span id="auraBadge" class="aura-pill hidden"></span>
+            </div>
+
+            <!-- Empty state prompt before user fills in Name/Interest -->
+            <div id="giftEmptyState" class="empty-gift-box">
+              <div class="empty-gift-icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48" width="42" height="42">
+                  <rect x="6" y="6" width="36" height="36" rx="2" fill="none" stroke="#D83226" stroke-width="1.2" stroke-dasharray="3 3"/>
+                  <line x1="24" y1="16" x2="24" y2="32" stroke="#D83226" stroke-width="1.2"/>
+                  <line x1="16" y1="24" x2="32" y2="24" stroke="#D83226" stroke-width="1.2"/>
+                </svg>
+              </div>
+              <div>
+                <p class="empty-gift-title">尚未挑選專屬禮物</p>
+                <p class="empty-gift-desc">輸入上方「姓名」或「興趣」後，系統會自動配對一款幾何禮物並放入賀卡右下方紅框處，你也可以直接瀏覽全部禮物挑選。</p>
+              </div>
+            </div>
+
+            <!-- Active matched gift card -->
+            <div id="matchedGiftCard" class="matched-gift-card hidden">
+              <div id="giftPreviewThumb" class="gift-thumb" aria-hidden="true"></div>
+              <div class="gift-meta">
+                <div class="gift-title-row">
+                  <h3 id="giftNameDisplay"></h3>
+                  <span id="giftCategoryDisplay" class="gift-cat-tag"></span>
+                </div>
+                <p id="giftEnDisplay" class="gift-en"></p>
+                <p id="giftReasonDisplay" class="gift-reason"></p>
+              </div>
+            </div>
+
+            <div class="gift-actions">
+              <button id="btnShuffleGift" class="btn-outline hidden" type="button">換一個推薦禮物</button>
+              <button id="btnToggleCatalog" class="btn-text" type="button" aria-expanded="false">
+                瀏覽全部 20 款幾何禮物 ▾
+              </button>
+            </div>
+
+            <div id="giftCatalogDrawer" class="gift-catalog hidden" aria-label="全部幾何禮物選單"></div>
+          </section>
+        </div>
+
+        <!-- TAB 2: Christmas Tree Customizer & Decorative Asset Library -->
+        <div class="panel-tab-pane hidden" data-pane="decor">
+          <!-- Selected Canvas Element Inspector (dynamically shown when clicking an ornament or tree layer) -->
+          <section id="selectedInspector" class="panel-section inspector-card hidden">
+            <div class="section-label">
+              <span class="step-index">EDIT</span>
+              <h2 id="inspectorTitle">微調選取元素</h2>
+              <button id="btnDeselect" class="btn-inline-link" type="button" style="margin-left:auto">完成</button>
+            </div>
+
+            <!-- Ornament Controls -->
+            <div id="decoInspectorBody" class="inspector-body hidden">
+              <div class="slider-row">
+                <label for="rangeDecoScale">大小 <span id="valDecoScale" class="slider-val">100%</span></label>
+                <input id="rangeDecoScale" type="range" min="0.45" max="2.1" step="0.05" value="1" />
+              </div>
+              <div class="slider-row">
+                <label for="rangeDecoRotate">旋轉 <span id="valDecoRotate" class="slider-val">0°</span></label>
+                <input id="rangeDecoRotate" type="range" min="-180" max="180" step="3" value="0" />
+              </div>
+              <div class="field-group">
+                <label>元件配色</label>
+                <div id="decoColorSwatches" class="mini-color-row"></div>
+              </div>
+              <div class="inspector-actions">
+                <button id="btnDecoFront" class="btn-mini" type="button">移至最上層</button>
+                <button id="btnDecoDuplicate" class="btn-mini" type="button">複製元件</button>
+                <button id="btnDecoDelete" class="btn-mini btn-danger" type="button">刪除</button>
+              </div>
+            </div>
+
+            <!-- Tree Layer Controls -->
+            <div id="treeInspectorBody" class="inspector-body hidden">
+              <div class="slider-row">
+                <label for="rangeLayerRx">橢圓寬度 <span id="valLayerRx" class="slider-val">122</span></label>
+                <input id="rangeLayerRx" type="range" min="55" max="175" step="2" value="122" />
+              </div>
+              <div class="slider-row">
+                <label for="rangeLayerRy">橢圓高度 <span id="valLayerRy" class="slider-val">36</span></label>
+                <input id="rangeLayerRy" type="range" min="16" max="62" step="1" value="36" />
+              </div>
+              <div class="slider-row">
+                <label for="rangeLayerAngle">傾斜角度 <span id="valLayerAngle" class="slider-val">-14°</span></label>
+                <input id="rangeLayerAngle" type="range" min="-45" max="45" step="1" value="-14" />
+              </div>
+              <div class="field-group">
+                <label>橢圓填色</label>
+                <div id="treeFillOptions" class="fill-pill-grid"></div>
+              </div>
+              <label class="checkbox-row">
+                <input id="toggleLayerStroke" type="checkbox" />
+                <span>顯示錯位細黑框線</span>
+              </label>
+              <div class="inspector-actions">
+                <button id="btnTreeLayerDelete" class="btn-mini btn-danger" type="button">刪除此樹層</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Decorative Asset Library -->
+          <section class="panel-section">
+            <div class="section-label">
+              <span class="step-index">03</span>
+              <h2>幾何裝飾素材庫</h2>
+            </div>
+            <p class="section-tip">點選下方素材加入畫布，並可直接於右側賀卡上<strong>拖曳移動、點選縮放與變色</strong>。</p>
+
+            <div id="assetLibraryGrid" class="asset-grid" aria-label="聖誕裝飾素材庫"></div>
+
+            <div class="gift-actions">
+              <button id="btnApplyPreset" class="btn-outline" type="button">✨ 加上範例球飾</button>
+              <button id="btnClearDecos" class="btn-text" type="button">清空全部裝飾</button>
+            </div>
+          </section>
+
+          <!-- Global Tree Sculpting Controls -->
+          <section class="panel-section">
+            <div class="section-label">
+              <span class="step-index">04</span>
+              <h2>調整畫面中的聖誕樹</h2>
+            </div>
+            <p class="section-tip">也可直接點擊右側賀卡上的任一紅綠橢圓，單獨拖曳位置或改色。</p>
+
+            <div class="slider-row">
+              <label for="rangeTreeSpread">樹身寬幅 <span id="valTreeSpread" class="slider-val">100%</span></label>
+              <input id="rangeTreeSpread" type="range" min="0.72" max="1.22" step="0.02" value="1" />
+            </div>
+            <div class="slider-row">
+              <label for="rangeTreeTilt">整體傾角 <span id="valTreeTilt" class="slider-val">0°</span></label>
+              <input id="rangeTreeTilt" type="range" min="-15" max="15" step="1" value="0" />
+            </div>
+            <div class="slider-row">
+              <label for="rangeTreeOffsetY">垂直位置 <span id="valTreeOffsetY" class="slider-val">0</span></label>
+              <input id="rangeTreeOffsetY" type="range" min="-28" max="24" step="2" value="0" />
+            </div>
+
+            <div class="gift-actions">
+              <button id="btnAddTreeLayer" class="btn-outline" type="button">＋ 新增樹葉橢圓</button>
+              <button id="btnResetTree" class="btn-text" type="button">重設原版聖誕樹</button>
+            </div>
+          </section>
+        </div>
+
+        <!-- TAB 3: Palette, Layout, Signature & Message -->
+        <div class="panel-tab-pane hidden" data-pane="style">
+          <section class="panel-section">
+            <div class="section-label">
+              <span class="step-index">05</span>
+              <h2>配色風格與版面</h2>
+            </div>
+
+            <div class="field-group">
+              <label>配色風格（6 種高對比主題） <span class="en-hint">PALETTE</span></label>
+              <div id="themeSwatches" class="theme-swatches" role="group" aria-label="配色選擇"></div>
+            </div>
+
+            <div class="field-group">
+              <label>正面版面構圖 <span class="en-hint">LAYOUT</span></label>
+              <div class="segmented-control" role="group" aria-label="正面版面選擇">
+                <button type="button" class="seg-btn active" data-layout="tree-gift">經典樹影＋右下紅框禮物</button>
+                <button type="button" class="seg-btn" data-layout="gift-focus">中央禮物主角</button>
+              </div>
+            </div>
+
+            <label class="checkbox-row">
+              <input id="toggleGiftStamp" type="checkbox" checked />
+              <span>在背面郵票框內印上專屬幾何禮物郵票</span>
+            </label>
+          </section>
+
+          <section class="panel-section">
+            <div class="section-label">
+              <span class="step-index">06</span>
+              <h2>署名與背面祝福</h2>
+            </div>
+
+            <div class="field-group">
+              <label for="inputSender">寄件人署名 <span class="en-hint">SIGNATURE</span></label>
+              <input
+                id="inputSender"
+                type="text"
+                placeholder="輸入署名，例如：seanlin_03"
+                maxlength="24"
+                autocomplete="off"
+              />
+            </div>
+
+            <div class="field-group">
+              <div class="label-row">
+                <label for="inputMessage">背面明信片祝福語 <span class="en-hint">MESSAGE</span></label>
+                <button id="btnAutoMessage" class="btn-inline-link" type="button">自動產生祝福文案</button>
+              </div>
+              <textarea
+                id="inputMessage"
+                rows="4"
+                placeholder="自由寫下聖誕祝福（將工整排印於背面 6 條玫紅橫線上）"
+                maxlength="160"
+              ></textarea>
+            </div>
+          </section>
+        </div>
+      </aside>
+
+      <!-- Right Live Preview Stage -->
+      <section class="preview-stage" aria-label="賀卡即時預覽舞台">
+        <div class="stage-toolbar">
+          <div class="view-tabs" role="tablist" aria-label="檢視模式">
+            <button type="button" class="view-tab active" data-view="front" role="tab" aria-selected="true">
+              正面 Front
+            </button>
+            <button type="button" class="view-tab" data-view="back" role="tab" aria-selected="false">
+              背面 Back
+            </button>
+            <button type="button" class="view-tab" data-view="spread" role="tab" aria-selected="false">
+              雙面並排 Spread
+            </button>
+          </div>
+
+          <button id="btnFlipCard" class="btn-flip" type="button" title="翻轉明信片">
+            <span class="flip-icon">↻</span> 翻面預覽
+          </button>
+        </div>
+
+        <!-- Single 3D Flippable Postcard View -->
+        <div id="singleStage" class="card-stage-canvas">
+          <div id="flipScene" class="flip-scene">
+            <div id="flipCard" class="flip-card">
+              <div id="cardFrontMount" class="card-face card-front"></div>
+              <div id="cardBackMount" class="card-face card-back"></div>
+            </div>
+          </div>
+          <p class="stage-hint">正面支援直接點選並拖曳聖誕樹橢圓與裝飾素材；按右上「翻面預覽」檢視背面</p>
+        </div>
+
+        <!-- Side-by-Side Spread View -->
+        <div id="spreadStage" class="spread-stage hidden">
+          <figure class="spread-item">
+            <div id="spreadFrontMount" class="spread-card"></div>
+            <figcaption>FRONT · 正面</figcaption>
+          </figure>
+          <figure class="spread-item">
+            <div id="spreadBackMount" class="spread-card"></div>
+            <figcaption>BACK · 背面</figcaption>
+          </figure>
+        </div>
+
+        <!-- Clear Export Bar (Front/Back PNG + Front/Back SVG) -->
+        <div class="export-bar">
+          <button id="btnDownloadFrontPng" class="btn-primary" type="button">
+            下載正面 PNG
+          </button>
+          <button id="btnDownloadBackPng" class="btn-secondary" type="button">
+            下載背面 PNG
+          </button>
+          <button id="btnDownloadFrontSvg" class="btn-outline" type="button">
+            下載正面 SVG
+          </button>
+          <button id="btnDownloadBackSvg" class="btn-outline" type="button">
+            下載背面 SVG
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Hidden print-only mount -->
+  <div id="printSheets" class="print-sheets" aria-hidden="true"></div>
+
+  <script src="./gifts.js"></script>
+  <script src="./decorations.js"></script>
+  <script src="./cardRenderer.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
