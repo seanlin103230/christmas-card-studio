@@ -4,7 +4,7 @@
  * - Direct SVG drag & drop for both Christmas tree ellipses and decorative ornaments
  * - 16-asset minimalist ornament library + tree layer sculptor
  * - 6 dramatic high-contrast color palettes
- * - Dedicated Front/Back PNG & Front/Back SVG exports
+ * - Dedicated Front/Back PNG exports & mobile simultaneous split-screen editing
  */
 
 (function () {
@@ -27,7 +27,6 @@
     name: '',
     interest: '',
     sender: '',
-    layout: 'tree-gift',
     theme: 'classic',
     showGiftStamp: true,
     view: 'front',
@@ -108,6 +107,7 @@
     themeSwatches: document.getElementById('themeSwatches'),
     toggleGiftStamp: document.getElementById('toggleGiftStamp'),
     btnAutoMessage: document.getElementById('btnAutoMessage'),
+    previewStage: document.getElementById('previewStage'),
     singleStage: document.getElementById('singleStage'),
     spreadStage: document.getElementById('spreadStage'),
     flipCard: document.getElementById('flipCard'),
@@ -116,10 +116,9 @@
     spreadFrontMount: document.getElementById('spreadFrontMount'),
     spreadBackMount: document.getElementById('spreadBackMount'),
     btnFlipCard: document.getElementById('btnFlipCard'),
+    btnExpandStage: document.getElementById('btnExpandStage'),
     btnDownloadFrontPng: document.getElementById('btnDownloadFrontPng'),
     btnDownloadBackPng: document.getElementById('btnDownloadBackPng'),
-    btnDownloadFrontSvg: document.getElementById('btnDownloadFrontSvg'),
-    btnDownloadBackSvg: document.getElementById('btnDownloadBackSvg'),
     btnShareLink: document.getElementById('btnShareLink'),
     btnPrint: document.getElementById('btnPrint'),
     printSheets: document.getElementById('printSheets'),
@@ -142,9 +141,6 @@
     if (params.has('name')) state.name = params.get('name');
     if (params.has('interest')) state.interest = params.get('interest');
     if (params.has('sender')) state.sender = params.get('sender');
-    if (params.has('layout') && ['tree-gift', 'gift-focus'].includes(params.get('layout'))) {
-      state.layout = params.get('layout');
-    }
     if (params.has('theme') && THEMES[params.get('theme')]) {
       state.theme = params.get('theme');
     }
@@ -472,11 +468,6 @@
       chipBtn.classList.toggle('active', chipBtn.textContent === state.interest.trim());
     });
 
-    // Layout buttons
-    document.querySelectorAll('.seg-btn[data-layout]').forEach((btn) => {
-      btn.classList.toggle('active', btn.dataset.layout === state.layout);
-    });
-
     // Theme swatches
     el.themeSwatches.querySelectorAll('.swatch-btn[data-theme]').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.theme === state.theme);
@@ -513,7 +504,6 @@
       name: state.name,
       interest: state.interest,
       sender: state.sender,
-      layout: state.layout,
       theme: state.theme,
       showGiftStamp: state.showGiftStamp,
       gift,
@@ -717,27 +707,10 @@
 
     img.onerror = () => {
       URL.revokeObjectURL(url);
-      showToast('匯出 PNG 時發生錯誤，建議改下載向量 SVG');
+      showToast('匯出 PNG 時發生錯誤，請稍後再試');
     };
 
     img.src = url;
-  }
-
-  /**
-   * Explicit Front or Back SVG download
-   */
-  function exportSvg(side) {
-    const svgString = `<?xml version="1.0" encoding="UTF-8"?>\n${getExportSvg(side).trim()}`;
-    const blob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.download = `${sanitizeFilename(`christmas-card-${state.name || 'custom'}-${side}`)}.svg`;
-    link.href = url;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    setTimeout(() => URL.revokeObjectURL(url), 1200);
-    showToast(`已下載${side === 'front' ? '正面' : '背面'}向量 SVG`);
   }
 
   /**
@@ -748,7 +721,6 @@
     if (state.name.trim()) params.set('name', state.name.trim());
     if (state.interest.trim()) params.set('interest', state.interest.trim());
     if (state.sender.trim()) params.set('sender', state.sender.trim());
-    params.set('layout', state.layout);
     params.set('theme', state.theme);
     if (state.matched) params.set('gift', state.matched.gift.id);
     if (!state.showGiftStamp) params.set('stamp', '0');
@@ -983,20 +955,13 @@
       showToast('已刪除此樹層');
     });
 
-    // Layout & Stamp
-    document.querySelectorAll('.seg-btn[data-layout]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        state.layout = btn.dataset.layout;
-        updateAll();
-      });
-    });
-
+    // Stamp toggle
     el.toggleGiftStamp.addEventListener('change', (e) => {
       state.showGiftStamp = e.target.checked;
       renderVisuals();
     });
 
-    // View tabs & Flip
+    // View tabs, Flip & Mobile Preview Expand
     document.querySelectorAll('.view-tab[data-view]').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.view = btn.dataset.view;
@@ -1010,11 +975,17 @@
       syncControls();
     });
 
-    // Exports (Explicit Front & Back PNG and SVG)
+    if (el.btnExpandStage) {
+      el.btnExpandStage.addEventListener('click', () => {
+        const expanded = el.previewStage.classList.toggle('is-expanded');
+        el.btnExpandStage.setAttribute('aria-pressed', String(expanded));
+        el.btnExpandStage.textContent = expanded ? '⤡' : '⤢';
+      });
+    }
+
+    // Exports (Front & Back PNG)
     el.btnDownloadFrontPng.addEventListener('click', () => exportPng('front'));
     el.btnDownloadBackPng.addEventListener('click', () => exportPng('back'));
-    el.btnDownloadFrontSvg.addEventListener('click', () => exportSvg('front'));
-    el.btnDownloadBackSvg.addEventListener('click', () => exportSvg('back'));
     el.btnShareLink.addEventListener('click', copyShareLink);
     el.btnPrint.addEventListener('click', printPostcard);
   }

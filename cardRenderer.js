@@ -232,7 +232,6 @@ window.CardRenderer = (function () {
     const name = (state.name || '').trim();
     const interest = (state.interest || '').trim();
     const sender = (state.sender || '').trim();
-    const layout = state.layout || 'tree-gift';
     const treeSpread = typeof state.treeSpread === 'number' ? state.treeSpread : 1;
     const treeTilt = typeof state.treeTilt === 'number' ? state.treeTilt : 0;
     const treeOffsetY = typeof state.treeOffsetY === 'number' ? state.treeOffsetY : 0;
@@ -323,88 +322,62 @@ window.CardRenderer = (function () {
     `;
 
     // 4. Bottom-right Red-Framed Gift Zone & Bottom-left Unobstructed Info Layout
-    let giftAndInfoSvg = '';
+    const boxX = 378;
+    const boxY = 598;
+    const boxSize = 134;
 
-    if (layout === 'gift-focus' && gift) {
-      // Optional Gift Focus layout: hero gift in center medallion, info cleanly below
-      const giftInner = gift.renderSvg(t, `${idPrefix}-gift`);
-      giftAndInfoSvg = `
-        <circle cx="316" cy="434" r="98" fill="${t.paper}" fill-opacity="0.92"/>
-        <circle cx="320" cy="438" r="98" fill="none" stroke="${t.red}" stroke-width="1.15" opacity="0.85"/>
-        <svg x="228" y="346" width="176" height="176" viewBox="0 0 160 160" pointer-events="none">
-          ${giftInner}
+    const giftBoxContent = gift
+      ? `
+        <!-- Clean minimalist vermilion red frame for the geometric gift -->
+        <rect x="${boxX}" y="${boxY}" width="${boxSize}" height="${boxSize}" rx="2" fill="${t.paper}" fill-opacity="0.72" stroke="${t.red}" stroke-width="1.2"/>
+        <rect x="${boxX + 4}" y="${boxY + 4}" width="${boxSize - 8}" height="${boxSize - 8}" rx="1" fill="none" stroke="${t.red}" stroke-width="0.5" opacity="0.35"/>
+        <text x="${boxX}" y="${boxY - 7}" font-family="${fontSans}" font-size="8.5" font-weight="500" fill="${t.red}" letter-spacing="2.2">GIFT</text>
+        <svg x="${boxX + 6}" y="${boxY + 6}" width="${boxSize - 12}" height="${boxSize - 12}" viewBox="0 0 160 160" pointer-events="none">
+          ${gift.renderSvg(t, `${idPrefix}-gift`)}
         </svg>
-
-        <g pointer-events="none">
-          <line x1="176" y1="646" x2="508" y2="646" stroke="${t.ink}" stroke-width="0.8" opacity="0.4"/>
-          ${name ? `<text x="176" y="670" font-family="${fontSans}" font-size="9.5" font-weight="500" fill="${t.muted}" letter-spacing="2.4">GIFT FOR</text>` : ''}
-          ${name ? `<text x="176" y="700" font-family="${fontTC}" font-size="22" font-weight="300" fill="${t.ink}" letter-spacing="1.8">${escapeXml(name)}</text>` : ''}
-          ${interest ? `<text x="508" y="670" text-anchor="end" font-family="${fontTC}" font-size="11" font-weight="300" fill="${t.green}" letter-spacing="1.2">興趣 · ${escapeXml(interest)}</text>` : ''}
-          <text x="508" y="700" text-anchor="end" font-family="${fontTC}" font-size="15.5" font-weight="400" fill="${t.red}" letter-spacing="1.4">${escapeXml(gift.name)}</text>
-        </g>
-      `;
-    } else {
-      // Primary Signature Layout:
-      // - Geometric Gift cleanly framed in the BOTTOM-RIGHT RED BOX (x=378..512, y=598..732)
-      // - Editorial info cleanly arranged in the BOTTOM-LEFT white area (x=166..356, y=628..732) — zero overlap with tree!
-      const boxX = 378;
-      const boxY = 598;
-      const boxSize = 134;
-
-      const giftBoxContent = gift
+      `
+      : interactive
         ? `
-          <!-- Clean minimalist vermilion red frame for the geometric gift -->
-          <rect x="${boxX}" y="${boxY}" width="${boxSize}" height="${boxSize}" rx="2" fill="${t.paper}" fill-opacity="0.72" stroke="${t.red}" stroke-width="1.2"/>
-          <rect x="${boxX + 4}" y="${boxY + 4}" width="${boxSize - 8}" height="${boxSize - 8}" rx="1" fill="none" stroke="${t.red}" stroke-width="0.5" opacity="0.35"/>
-          <text x="${boxX}" y="${boxY - 7}" font-family="${fontSans}" font-size="8.5" font-weight="500" fill="${t.red}" letter-spacing="2.2">GIFT</text>
-          <svg x="${boxX + 6}" y="${boxY + 6}" width="${boxSize - 12}" height="${boxSize - 12}" viewBox="0 0 160 160" pointer-events="none">
-            ${gift.renderSvg(t, `${idPrefix}-gift`)}
-          </svg>
+          <!-- Subtle inviting red frame before Name & Interest are entered -->
+          <rect x="${boxX}" y="${boxY}" width="${boxSize}" height="${boxSize}" rx="2" fill="${t.paper}" fill-opacity="0.45" stroke="${t.red}" stroke-width="1" stroke-dasharray="4 4" opacity="0.65"/>
+          <text x="${boxX + boxSize / 2}" y="${boxY + boxSize / 2 - 4}" text-anchor="middle" font-family="${fontSans}" font-size="9" font-weight="500" fill="${t.red}" letter-spacing="2" opacity="0.7">GIFT ZONE</text>
+          <text x="${boxX + boxSize / 2}" y="${boxY + boxSize / 2 + 16}" text-anchor="middle" font-family="${fontTC}" font-size="10.5" font-weight="300" fill="${t.muted}" letter-spacing="1" opacity="0.8">填寫資料後放入禮物</text>
         `
-        : interactive
-          ? `
-            <!-- Subtle inviting red frame before Name & Interest are entered -->
-            <rect x="${boxX}" y="${boxY}" width="${boxSize}" height="${boxSize}" rx="2" fill="${t.paper}" fill-opacity="0.45" stroke="${t.red}" stroke-width="1" stroke-dasharray="4 4" opacity="0.65"/>
-            <text x="${boxX + boxSize / 2}" y="${boxY + boxSize / 2 - 4}" text-anchor="middle" font-family="${fontSans}" font-size="9" font-weight="500" fill="${t.red}" letter-spacing="2" opacity="0.7">GIFT ZONE</text>
-            <text x="${boxX + boxSize / 2}" y="${boxY + boxSize / 2 + 16}" text-anchor="middle" font-family="${fontTC}" font-size="10.5" font-weight="300" fill="${t.muted}" letter-spacing="1" opacity="0.8">填寫資料後放入禮物</text>
-          `
-          : '';
+        : '';
 
-      // Bottom-left info column: only renders fields that have content, cleanly aligned without touching the tree
-      const hasInfo = Boolean(name || interest || gift);
-      let infoLines = '';
-      if (hasInfo) {
-        let curY = 632;
-        infoLines += `<line x1="168" y1="${curY}" x2="206" y2="${curY}" stroke="${t.red}" stroke-width="1.15"/>`;
-        infoLines += `<circle cx="212" cy="${curY}" r="2" fill="${t.red}"/>`;
-        curY += 20;
+    const hasInfo = Boolean(name || interest || gift);
+    let infoLines = '';
+    if (hasInfo) {
+      let curY = 632;
+      infoLines += `<line x1="168" y1="${curY}" x2="206" y2="${curY}" stroke="${t.red}" stroke-width="1.15"/>`;
+      infoLines += `<circle cx="212" cy="${curY}" r="2" fill="${t.red}"/>`;
+      curY += 20;
 
-        if (name) {
-          infoLines += `<text x="168" y="${curY}" font-family="${fontSans}" font-size="8.5" font-weight="500" fill="${t.muted}" letter-spacing="2.2">FOR</text>`;
-          curY += 24;
-          infoLines += `<text x="168" y="${curY}" font-family="${fontTC}" font-size="21" font-weight="300" fill="${t.ink}" letter-spacing="1.6">${escapeXml(name)}</text>`;
-          curY += 22;
-        }
-
-        if (gift) {
-          infoLines += `<text x="168" y="${curY}" font-family="${fontTC}" font-size="13.5" font-weight="400" fill="${t.red}" letter-spacing="1.1">${escapeXml(gift.name)}</text>`;
-          curY += 16;
-          infoLines += `<text x="168" y="${curY}" font-family="${fontSans}" font-size="8.5" font-weight="400" fill="${t.green}" letter-spacing="1.4">${escapeXml(gift.en.toUpperCase())}</text>`;
-          curY += 17;
-        }
-
-        if (interest) {
-          infoLines += `<text x="168" y="${curY}" font-family="${fontTC}" font-size="10.5" font-weight="300" fill="${t.muted}" letter-spacing="0.8">興趣 · ${escapeXml(interest)}</text>`;
-        }
+      if (name) {
+        infoLines += `<text x="168" y="${curY}" font-family="${fontSans}" font-size="8.5" font-weight="500" fill="${t.muted}" letter-spacing="2.2">FOR</text>`;
+        curY += 24;
+        infoLines += `<text x="168" y="${curY}" font-family="${fontTC}" font-size="21" font-weight="300" fill="${t.ink}" letter-spacing="1.6">${escapeXml(name)}</text>`;
+        curY += 22;
       }
 
-      giftAndInfoSvg = `
-        <g pointer-events="none">
-          ${infoLines}
-          ${giftBoxContent}
-        </g>
-      `;
+      if (gift) {
+        infoLines += `<text x="168" y="${curY}" font-family="${fontTC}" font-size="13.5" font-weight="400" fill="${t.red}" letter-spacing="1.1">${escapeXml(gift.name)}</text>`;
+        curY += 16;
+        infoLines += `<text x="168" y="${curY}" font-family="${fontSans}" font-size="8.5" font-weight="400" fill="${t.green}" letter-spacing="1.4">${escapeXml(gift.en.toUpperCase())}</text>`;
+        curY += 17;
+      }
+
+      if (interest) {
+        infoLines += `<text x="168" y="${curY}" font-family="${fontTC}" font-size="10.5" font-weight="300" fill="${t.muted}" letter-spacing="0.8">興趣 · ${escapeXml(interest)}</text>`;
+      }
     }
+
+    const giftAndInfoSvg = `
+      <g pointer-events="none">
+        ${infoLines}
+        ${giftBoxContent}
+      </g>
+    `;
 
     // 5. Render user-added decorative elements (baubles, stars, snowflakes, lights, etc.)
     const decosSvg = decorations

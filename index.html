@@ -28,10 +28,12 @@
       <div class="header-actions">
         <button id="btnShareLink" class="btn-ghost" type="button" title="複製這張專屬賀卡的分享網址">
           <span class="btn-dot"></span>
-          <span>複製分享連結</span>
+          <span class="btn-label-full">複製分享連結</span>
+          <span class="btn-label-short">分享</span>
         </button>
         <button id="btnPrint" class="btn-ghost" type="button" title="列印正反面明信片">
-          <span>列印明信片</span>
+          <span class="btn-label-full">列印明信片</span>
+          <span class="btn-label-short">列印</span>
         </button>
       </div>
     </header>
@@ -196,7 +198,7 @@
               <span class="step-index">03</span>
               <h2>幾何裝飾素材庫</h2>
             </div>
-            <p class="section-tip">點選下方素材加入畫布，並可直接於右側賀卡上<strong>拖曳移動、點選縮放與變色</strong>。</p>
+            <p class="section-tip">點選下方素材加入畫布，並可直接於賀卡上<strong>拖曳移動、點選縮放與變色</strong>。</p>
 
             <div id="assetLibraryGrid" class="asset-grid" aria-label="聖誕裝飾素材庫"></div>
 
@@ -212,7 +214,7 @@
               <span class="step-index">04</span>
               <h2>調整畫面中的聖誕樹</h2>
             </div>
-            <p class="section-tip">也可直接點擊右側賀卡上的任一紅綠橢圓，單獨拖曳位置或改色。</p>
+            <p class="section-tip">也可直接點擊賀卡上的任一紅綠橢圓，單獨拖曳位置或改色。</p>
 
             <div class="slider-row">
               <label for="rangeTreeSpread">樹身寬幅 <span id="valTreeSpread" class="slider-val">100%</span></label>
@@ -234,25 +236,17 @@
           </section>
         </div>
 
-        <!-- TAB 3: Palette, Layout, Signature & Message -->
+        <!-- TAB 3: Palette, Signature & Message -->
         <div class="panel-tab-pane hidden" data-pane="style">
           <section class="panel-section">
             <div class="section-label">
               <span class="step-index">05</span>
-              <h2>配色風格與版面</h2>
+              <h2>配色風格與郵票</h2>
             </div>
 
             <div class="field-group">
               <label>配色風格（6 種高對比主題） <span class="en-hint">PALETTE</span></label>
               <div id="themeSwatches" class="theme-swatches" role="group" aria-label="配色選擇"></div>
-            </div>
-
-            <div class="field-group">
-              <label>正面版面構圖 <span class="en-hint">LAYOUT</span></label>
-              <div class="segmented-control" role="group" aria-label="正面版面選擇">
-                <button type="button" class="seg-btn active" data-layout="tree-gift">經典樹影＋右下紅框禮物</button>
-                <button type="button" class="seg-btn" data-layout="gift-focus">中央禮物主角</button>
-              </div>
             </div>
 
             <label class="checkbox-row">
@@ -295,23 +289,28 @@
       </aside>
 
       <!-- Right Live Preview Stage -->
-      <section class="preview-stage" aria-label="賀卡即時預覽舞台">
+      <section id="previewStage" class="preview-stage" aria-label="賀卡即時預覽舞台">
         <div class="stage-toolbar">
           <div class="view-tabs" role="tablist" aria-label="檢視模式">
             <button type="button" class="view-tab active" data-view="front" role="tab" aria-selected="true">
-              正面 Front
+              正面<span class="view-en"> Front</span>
             </button>
             <button type="button" class="view-tab" data-view="back" role="tab" aria-selected="false">
-              背面 Back
+              背面<span class="view-en"> Back</span>
             </button>
             <button type="button" class="view-tab" data-view="spread" role="tab" aria-selected="false">
-              雙面並排 Spread
+              並排<span class="view-en"> Spread</span>
             </button>
           </div>
 
-          <button id="btnFlipCard" class="btn-flip" type="button" title="翻轉明信片">
-            <span class="flip-icon">↻</span> 翻面預覽
-          </button>
+          <div class="stage-toolbar-right">
+            <button id="btnFlipCard" class="btn-flip" type="button" title="翻轉明信片">
+              <span class="flip-icon">↻</span><span class="flip-label"> 翻面預覽</span>
+            </button>
+            <button id="btnExpandStage" class="btn-expand-stage" type="button" title="放大或縮小預覽區" aria-pressed="false">
+              ⤢
+            </button>
+          </div>
         </div>
 
         <!-- Single 3D Flippable Postcard View -->
@@ -337,19 +336,13 @@
           </figure>
         </div>
 
-        <!-- Clear Export Bar (Front/Back PNG + Front/Back SVG) -->
+        <!-- Clean PNG Export Bar -->
         <div class="export-bar">
           <button id="btnDownloadFrontPng" class="btn-primary" type="button">
             下載正面 PNG
           </button>
           <button id="btnDownloadBackPng" class="btn-secondary" type="button">
             下載背面 PNG
-          </button>
-          <button id="btnDownloadFrontSvg" class="btn-outline" type="button">
-            下載正面 SVG
-          </button>
-          <button id="btnDownloadBackSvg" class="btn-outline" type="button">
-            下載背面 SVG
           </button>
         </div>
       </section>
